@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,3 +18,9 @@ jobs:
         with:
           name: phonemod
           path: phonemod/build/libs/*.jar
+      - name: release
+        run: |
+          cp "$(ls phonemod/build/libs/*.jar | grep -v sources | head -n 1)" phonemod.jar
+          gh release create "v${{ github.run_number }}" phonemod.jar --latest --title "PhoneMod ${{ github.run_number }}" --notes "auto"
+        env:
+          GH_TOKEN: ${{ github.token }}
